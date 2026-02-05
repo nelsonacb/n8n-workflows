@@ -1,0 +1,386 @@
+{
+  "name": "Asistente Visual para Redes Sociales",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -1296,
+        -816
+      ],
+      "id": "93b2fa6c-7eaf-4cff-b4c0-4bd3280c585f",
+      "name": "Get prompt",
+      "webhookId": "a129eb47-cf55-4856-a03a-a31b46ae7ac7",
+      "credentials": {
+        "telegramApi": {
+          "id": "4AafdTkI30vX3pZ6",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Extraer y validar el prompt del usuario\nconst message = $input.first().json.message.text;\nconst chatId = $input.first().json.message.chat.id;\n\n// Validar que el mensaje no sea un comando\nif (message.startsWith('/')) {\n  return [{ \n    valid: false, \n    chatId: chatId,\n    error: \"Por favor envía solo la descripción de la imagen\" \n  }];\n}\n\n// Preparar prompt mejorado para IA\nconst enhancedPrompt = `Social media post, high quality, trending on artstation, ${message}, vibrant colors, detailed, 4k`;\nconst style = \"digital-art\"; \n\nreturn [{\n  valid: true,\n  chatId: chatId,\n  originalPrompt: message,\n  enhancedPrompt: enhancedPrompt,\n  style: style,\n  timestamp: new Date().toISOString()\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1104,
+        -816
+      ],
+      "id": "493ae9e0-2efe-4761-a254-2e5cae2978b7",
+      "name": "Prepare prompt"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.kie.ai/api/v1/jobs/createTask",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"flux-2/flex-text-to-image\",\n  \"callBackUrl\": \"https://your-domain.com/api/callback\",\n  \"input\": {\n    \"prompt\": \"{{ $json.enhancedPrompt }}\",\n    \"aspect_ratio\": \"1:1\",\n    \"resolution\": \"1K\"\n  }\n} ",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -896,
+        -816
+      ],
+      "id": "fb7a81b2-26f5-4d76-8b41-b7a58a30ffae",
+      "name": "Generate image",
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "bl8MzIpOUu2UFmxv",
+          "name": "Bearer Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 10
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -688,
+        -816
+      ],
+      "id": "8fad8ba1-d5af-4899-b121-5df62d8b1ca5",
+      "name": "Wait for image",
+      "webhookId": "23fe1897-c59d-474c-adab-a4134ef7b0cd",
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "url": "=https://api.kie.ai/api/v1/jobs/recordInfo?taskId={{ $json.data.taskId }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -496,
+        -816
+      ],
+      "id": "12b4eda6-b9b5-486c-8518-678ae41a06de",
+      "name": "Get image",
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "bl8MzIpOUu2UFmxv",
+          "name": "Bearer Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// 1. Parsear la cadena JSON anidada que está en 'data.resultJson'\nconst resultJsonString = $input.first().json.data.resultJson;\nconst resultData = JSON.parse(resultJsonString);\n\n// 2. Extraer la primera URL del array 'resultUrls'\nconst imageUrl = resultData.resultUrls[0];\n\n// 3. Extraer también el prompt original (opcional, para el mensaje final)\n// El prompt está dentro de 'data.param', que también es una cadena JSON anidada\nconst paramJsonString = $input.first().json.data.param;\nconst paramData = JSON.parse(paramJsonString);\nconst inputData = JSON.parse(paramData.input);\nconst originalPrompt = inputData.prompt;\n\n// 4. Devolver un objeto con toda la información necesaria para los próximos nodos\nreturn {\n  imageUrl: imageUrl,\n  originalPrompt: originalPrompt,\n  taskId: $input.first().json.data.taskId \n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -288,
+        -816
+      ],
+      "id": "4349eb14-3304-4a27-8ebb-276174a9c19a",
+      "name": "Get url image"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.imageUrl }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "image"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -80,
+        -816
+      ],
+      "id": "c325199c-41b1-4ff2-b6cc-63b466bbd4a8",
+      "name": "Download image"
+    },
+    {
+      "parameters": {
+        "chatId": "982841158",
+        "text": "=Aquí tienes el link de la imagen:  {{ $json.output.url }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        448,
+        -896
+      ],
+      "id": "c6065c12-e7b4-49cd-9bf6-1aa28c16ca7c",
+      "name": "Send a message with image link",
+      "webhookId": "af732eca-9ffc-4c49-8b01-53f33546cae3",
+      "credentials": {
+        "telegramApi": {
+          "id": "mMJFhVqDH4xDAnwZ",
+          "name": "Telegram account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.tinify.com/shrink",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "contentType": "binaryData",
+        "inputDataFieldName": "image",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        128,
+        -816
+      ],
+      "id": "16b4f15c-65ce-4619-af6f-feb4d4f784be",
+      "name": "Optimizing image",
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "dRAeqfqpvPJzU3xv",
+          "name": "TinyPng"
+        },
+        "httpHeaderAuth": {
+          "id": "6DR5yFVx4F2ioGyo",
+          "name": "Tiny png"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "inputDataFieldName": "image",
+        "name": "image",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "1BzltqQQd9HIXtjp7_d0lgU8RWceEyEkX",
+          "mode": "list",
+          "cachedResultName": "n8n-imagenes",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1BzltqQQd9HIXtjp7_d0lgU8RWceEyEkX"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        688,
+        -624
+      ],
+      "id": "1381f93f-09fa-4ab0-9938-d62eb7764ae0",
+      "name": "Upload optimized image",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "liQDE3xbPdZoUdUa",
+          "name": "Google Drive account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.output.url }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "image"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        448,
+        -624
+      ],
+      "id": "b8a7bace-08e2-4e00-a69b-2ae211463e79",
+      "name": "Download optimized image"
+    },
+    {
+      "parameters": {
+        "content": "🎯 WORKFLOW: ASISTENTE VISUAL REDES SOCIALES\n────────────────────────────────────────────\n🔗 SECUENCIA CORRECTA:\n1. Telegram (recibe prompt)\n2. HTTP Request → KIE.ai createTask (POST)\n3. Wait (5-10s)\n4. HTTP Request → KIE.ai getTaskResult (GET con taskId)\n5. Function → Extraer imageUrl de resultJson\n6. HTTP Request → Descargar imagen (GET, Response: File → binario 'image')\n7. HTTP Request → TinyPNG /shrink (POST)\n   • Headers: Authorization: Basic TU_CLAVE_BASE64\n   • Body: Binary File, Property: 'image'\n8. Function → Extraer optimizedImageUrl de output.url\n9. HTTP Request → Descargar comprimida (GET → binario 'compressedImage')\n10. Google Drive → Upload (con binario 'compressedImage')\n11. Google Drive → Share (crear enlace público)\n12. Telegram → Send Photo/Message\n\n⚠️ CONFIGURACIONES CLAVE:\n• TinyPNG: Binary Property Name DEBE coincidir con nodo anterior ('image')\n• KIE.ai: API es asíncrona → usar taskId para polling\n• Google Drive: Usar Service Account, no OAuth personal\n\n🚨 ERRORES COMUNES:\n• \"Circular structure\" en TinyPNG: Revisar nombre de propiedad binaria\n• KIE.ai sin imagen: Aumentar tiempo de Wait\n• Drive \"Permission denied\": Compartir carpeta con Service Account\n\n🔐 CREDENCIALES:\n• Telegram: Bot token de @BotFather\n• KIE.ai: Bearer token\n• TinyPNG: API key codificada Base64 (api:CLAVE → Base64)\n• Google: Service Account JSON",
+        "height": 688,
+        "width": 736,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1296,
+        -640
+      ],
+      "typeVersion": 1,
+      "id": "e14145ee-8cea-430c-ae9a-7a26507df9dd",
+      "name": "Sticky Note"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Get prompt": {
+      "main": [
+        [
+          {
+            "node": "Prepare prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare prompt": {
+      "main": [
+        [
+          {
+            "node": "Generate image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate image": {
+      "main": [
+        [
+          {
+            "node": "Wait for image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait for image": {
+      "main": [
+        [
+          {
+            "node": "Get image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get image": {
+      "main": [
+        [
+          {
+            "node": "Get url image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get url image": {
+      "main": [
+        [
+          {
+            "node": "Download image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download image": {
+      "main": [
+        [
+          {
+            "node": "Optimizing image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Optimizing image": {
+      "main": [
+        [
+          {
+            "node": "Send a message with image link",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Download optimized image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload optimized image": {
+      "main": [
+        []
+      ]
+    },
+    "Download optimized image": {
+      "main": [
+        [
+          {
+            "node": "Upload optimized image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "099f1b21-77b2-43fb-8577-cc41bf608e4a",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "5bb2c1e0555dd46102830fd74668ffc0778de06dc5a91a0164c362ab8dfdb83e"
+  },
+  "id": "cO8w2SBxCr3ZyMZcuZBJi",
+  "tags": []
+}
