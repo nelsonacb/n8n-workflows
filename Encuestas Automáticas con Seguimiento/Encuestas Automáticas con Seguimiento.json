@@ -1,0 +1,514 @@
+{
+  "name": "Encuestas Automáticas con Seguimiento",
+  "nodes": [
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json._esVIP === true }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    },
+                    "id": "60225496-246c-463f-8713-20fa5a857eba"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "e6ba1234-4d3e-4129-a33a-548055437c83",
+                    "leftValue": "={{ $json._productoPremium === true }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "d5e542ff-6f2c-4c5c-a0f7-823b569ef1de",
+                    "leftValue": "",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        192,
+        -304
+      ],
+      "id": "1c1c6087-3fa2-4a89-8d28-4cf30924366d",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "sendTo": "cruznelsonalejandro@gmail.com",
+        "subject": "={{ $json._asuntoVIP }}",
+        "message": "={{ $json._cuerpoHTML_VIP }}",
+        "options": {
+          "appendAttribution": false,
+          "bccList": "={{ $json._esModoPrueba ? 'cruznelsonalejandro@gmail.com' : '' }}",
+          "replyTo": "soporte@tuempresa.com"
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        688,
+        -464
+      ],
+      "id": "c1b94e19-712f-45b0-a26e-0fd0943f2489",
+      "name": "Gmail - VIP",
+      "webhookId": "4ae851ee-a6a3-44b7-970d-914e355cf679",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "wJUa4puWpWdHypTo",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json._emailDestino }}",
+        "subject": "={{ $json._asunto }}",
+        "message": "={{ $json._cuerpoHTML }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        688,
+        -272
+      ],
+      "id": "fc1b8b30-32f3-4d06-994a-7702fdc23916",
+      "name": "Gmail - Premium",
+      "webhookId": "db86a828-f236-4e03-a80d-f312416b59ee",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "wJUa4puWpWdHypTo",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json._emailDestino }}",
+        "subject": "={{ $json._asunto }}",
+        "message": "={{ $json._cuerpoHTML }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        688,
+        -64
+      ],
+      "id": "dbb6e227-ed47-4ea3-9ddd-d0f36b75c871",
+      "name": "Gmail - General",
+      "webhookId": "62437d25-3bc3-45ae-acd5-512da7ab63a4",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "wJUa4puWpWdHypTo",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1vZpHYvRQZD6VR87TzI7r6TDiRj3OypFECh1OaDVjlQA",
+          "mode": "list",
+          "cachedResultName": "envios_encuestas",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1vZpHYvRQZD6VR87TzI7r6TDiRj3OypFECh1OaDVjlQA/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Hoja 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1vZpHYvRQZD6VR87TzI7r6TDiRj3OypFECh1OaDVjlQA/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Fecha_Envio": "={{ $json._procesadoEn }}",
+            "Email_Enviado": "={{ $json._emailDestino }}",
+            "Email_Original": "={{ $json.Email }}",
+            "Nombre": "={{ $json.Nombre }}",
+            "Producto": "={{ $json.Producto }}",
+            "Estado": "={{ $json.Estado }}",
+            "Tipo_Email": "={{ $json._tipoEmail }}",
+            "Workflow_ID": "={{ $json._workflowId }}",
+            "Modo_Prueba": "={{ $json._esModoPrueba }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Fecha_Envio",
+              "displayName": "Fecha_Envio",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email_Original",
+              "displayName": "Email_Original",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email_Enviado",
+              "displayName": "Email_Enviado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Nombre",
+              "displayName": "Nombre",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Producto",
+              "displayName": "Producto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Estado",
+              "displayName": "Estado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Tipo_Email",
+              "displayName": "Tipo_Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Workflow_ID",
+              "displayName": "Workflow_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Modo_Prueba",
+              "displayName": "Modo_Prueba",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        192,
+        -48
+      ],
+      "id": "8f606227-2c65-4e40-aee2-8419db8fa71b",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "HfvP6sZR0mWaGbAm",
+          "name": "Google Sheets account 4"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "value": "1pO6WDeDoeg99yeNfHWB0wfKe5isDBn1Dtvv4Jta_mOE",
+          "mode": "list",
+          "cachedResultName": "ventas",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1pO6WDeDoeg99yeNfHWB0wfKe5isDBn1Dtvv4Jta_mOE/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Hoja 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1pO6WDeDoeg99yeNfHWB0wfKe5isDBn1Dtvv4Jta_mOE/edit#gid=0"
+        },
+        "event": "rowAdded",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        -704,
+        -288
+      ],
+      "id": "886c911e-799e-46ec-bb19-a049daf6ed71",
+      "name": "Trigger - New Sales",
+      "credentials": {
+        "googleSheetsTriggerOAuth2Api": {
+          "id": "9PXn3bV6Da8VRgt3",
+          "name": "Google Sheets Trigger account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const venta = $input.first().json;\n// Filtra: solo procesar si el estado es \"Completada\" y tiene email\nif (venta.Estado === \"Completada\" && venta.Email) {\n  return venta;\n}\n// Retorna vacío si no cumple las condiciones\nreturn null;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -448,
+        -288
+      ],
+      "id": "df6f2981-b3c4-4abe-89b0-c6cde3eca014",
+      "name": "Validate - Completed sales only"
+    },
+    {
+      "parameters": {
+        "jsCode": "// ===== CONFIGURACIÓN FIJA (AJUSTA ESTOS VALORES) =====\nconst CONFIG = {\n  DIAS_ESPERA: 7,                   // Días después de la venta\n  MODO_PRUEBA: true,                // true = enviar a tu email\n  EMAIL_PRUEBAS: 'cruznelsonalejandro@gmail.com', // Tu email\n  URL_ENCUESTA: 'https://forms.gle/abc123', // Tu encuesta\n  MONTO_ALTO: 500,                  // Límite para \"monto alto\"\n  EMAIL_FROM: 'Tu Empresa <tuemail@gmail.com>' // Remitente\n};\n\n// ===== PROCESAR DATOS DE LA VENTA =====\nconst venta = $input.first().json;\n\nconsole.log('🔄 Procesando venta:', venta.Nombre);\n\n// 1. VALIDAR DATOS MÍNIMOS\nif (!venta.Email || !venta.Estado || venta.Estado !== 'Completada') {\n  console.log('❌ Venta no válida, saltando...');\n  return [];\n}\n\n// 2. CLASIFICAR CLIENTE\nconst esVIP = venta.VIP === 'Sí' || venta.VIP === 'SI';\nconst montoNumero = parseInt(venta.Monto) || 0;\nconst montoAlto = montoNumero > CONFIG.MONTO_ALTO;\nconst productoPremium = \n  (venta.Producto && (\n    venta.Producto.includes('Premium') || \n    venta.Producto.includes('Consultor') ||\n    venta.Producto.includes('Élite')\n  )) || montoAlto;\n\nconsole.log(`🏷️ Clasificación: VIP=${esVIP}, Premium=${productoPremium}, Monto=${montoNumero}`);\n\n// 3. DETERMINAR EMAIL DESTINO\nconst emailDestino = CONFIG.MODO_PRUEBA ? CONFIG.EMAIL_PRUEBAS : venta.Email;\n\n// 4. GENERAR HTML SEGÚN CLASIFICACIÓN\nlet tipoEmail = 'general';\nlet asunto = '';\nlet cuerpoHTML = '';\n\n// URL personalizada para la encuesta\nconst urlEncuesta = `${CONFIG.URL_ENCUESTA}?email=${encodeURIComponent(venta.Email)}&venta=${venta.ID_Venta}`;\n\nif (esVIP) {\n  tipoEmail = 'vip';\n  asunto = `✨ ${venta.Nombre}, su opinión VIP es prioridad`;\n  cuerpoHTML = `\n  <div style=\"font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;\">\n    <div style=\"background: #d4af37; color: white; padding: 20px; text-align: center;\">\n      <h2>✨ CLIENTE VIP ✨</h2>\n    </div>\n    <div style=\"padding: 20px; background: #fffaf0;\">\n      <p>Estimado/a <strong>${venta.Nombre}</strong>,</p>\n      <p>Como cliente VIP que ha invertido <strong>$${venta.Monto}</strong> en <em>${venta.Producto}</em>, \n         su opinión recibe atención prioritaria de nuestro equipo directivo.</p>\n      <p style=\"text-align: center; margin: 25px 0;\">\n        <a href=\"${urlEncuesta}\" style=\"background: #d4af37; color: white; padding: 12px 24px; text-decoration: none; border-radius: 5px;\">\n          📝 ACCEDER A ENCUESTA VIP\n        </a>\n      </p>\n    </div>\n  </div>`;\n  \n} else if (productoPremium) {\n  tipoEmail = 'premium';\n  asunto = `${venta.Nombre}, ¿cómo va su experiencia con ${venta.Producto}?`;\n  cuerpoHTML = `\n  <div style=\"font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;\">\n    <div style=\"background: #4285f4; color: white; padding: 20px; text-align: center;\">\n      <h2>PRODUCTO PREMIUM</h2>\n    </div>\n    <div style=\"padding: 20px;\">\n      <p>Hola <strong>${venta.Nombre}</strong>,</p>\n      <p>Esperamos que esté disfrutando de <strong>${venta.Producto}</strong>.</p>\n      <p style=\"text-align: center; margin: 20px 0;\">\n        <a href=\"${urlEncuesta}\" style=\"background: #4285f4; color: white; padding: 12px 24px; text-decoration: none; border-radius: 5px;\">\n          📝 COMPARTIR EXPERIENCIA\n        </a>\n      </p>\n    </div>\n  </div>`;\n  \n} else {\n  tipoEmail = 'general';\n  asunto = `¡Hola ${venta.Nombre}! ¿2 minutos para opinar sobre ${venta.Producto}?`;\n  cuerpoHTML = `\n  <div style=\"font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;\">\n    <div style=\"background: #34a853; color: white; padding: 20px; text-align: center;\">\n      <h2>¡SU OPINIÓN NOS IMPORTA!</h2>\n    </div>\n    <div style=\"padding: 20px;\">\n      <p>Hola <strong>${venta.Nombre}</strong>,</p>\n      <p>Gracias por adquirir <strong>${venta.Producto}</strong>.</p>\n      <p style=\"text-align: center; margin: 15px 0;\">\n        <a href=\"${urlEncuesta}\" style=\"background: #34a853; color: white; padding: 10px 20px; text-decoration: none; border-radius: 4px;\">\n          📝 RESPONDER ENCUESTA RÁPIDA\n        </a>\n      </p>\n    </div>\n  </div>`;\n}\n\n// 5. AÑADIR NOTA DE PRUEBA SI CORRESPONDE\nif (CONFIG.MODO_PRUEBA) {\n  cuerpoHTML += `\n  <div style=\"background: #fff3cd; border: 1px solid #ffeaa7; padding: 10px; margin: 20px; border-radius: 4px; font-size: 12px;\">\n    <strong>🔧 MODO PRUEBA:</strong> Este email es una simulación.<br>\n    <small>Originalmente para: ${venta.Email}</small>\n  </div>`;\n}\n\n// 6. RETORNAR DATOS COMPLETOS\nconst resultado = {\n  // Datos originales de la venta\n  ...venta,\n  \n  // Información para el workflow\n  _tipoEmail: tipoEmail,\n  _esVIP: esVIP,\n  _productoPremium: productoPremium,\n  _emailDestino: emailDestino,\n  _esModoPrueba: CONFIG.MODO_PRUEBA,\n  \n  // Contenido del email\n  _asunto: asunto,\n  _cuerpoHTML: cuerpoHTML,\n  _urlEncuesta: urlEncuesta,\n  \n  // Seguimiento\n  _workflowId: `ENC-${venta.ID_Venta || 'TEST'}-${Date.now().toString().slice(-6)}`,\n  _procesadoEn: new Date().toISOString(),\n  \n  // Configuración fija (para referencia)\n  _config: CONFIG\n};\n\nconsole.log('✅ Datos procesados. Tipo email:', tipoEmail);\nconsole.log('📧 Destino:', emailDestino);\n\nreturn [{ json: resultado }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -208,
+        -288
+      ],
+      "id": "c599e26d-4992-41fc-ab53-aba6ae268840",
+      "name": "Process - Classify client and prepare data"
+    },
+    {
+      "parameters": {
+        "content": "## SECCIÓN 1: CAPTURA DE DATOS \n📥 CAPTURA Y VALIDACIÓN           \n   • Trigger Google Sheets \"ventas\"  \n   • Filtra solo ventas completadas  \n   • Validación básica de datos ",
+        "width": 432,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -784,
+        192
+      ],
+      "typeVersion": 1,
+      "id": "73b8aea6-bec6-4091-8084-67209ae26a51",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## SECCIÓN 2: PROCESAMIENTO\n⚙️ PROCESAMIENTO INTELIGENTE      \n   • Clasifica VIP/Premium/General   \n   • Calcula fecha de envío (7 días) \n   • Prepara contenido personalizado",
+        "height": 176,
+        "width": 432,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -64,
+        192
+      ],
+      "typeVersion": 1,
+      "id": "68997071-e8d7-4ac2-b8d6-6eb7548d2408",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "## SECCIÓN 3: ENVÍO DE EMAILS \n✉️ ENVÍO PERSONALIZADO            \n   • 3 rutas diferentes              \n   • Email VIP: Oro, prioridad       \n   • Email Premium: Azul, calidad    \n   • Email General: Verde, estándar",
+        "height": 176,
+        "width": 400,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        640,
+        192
+      ],
+      "typeVersion": 1,
+      "id": "28bc906d-7abd-4402-a1b2-8a35b5b03ecc",
+      "name": "Sticky Note2"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Gmail - VIP",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Gmail - Premium",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Gmail - General",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail - Premium": {
+      "main": [
+        []
+      ]
+    },
+    "Gmail - VIP": {
+      "main": [
+        []
+      ]
+    },
+    "Gmail - General": {
+      "main": [
+        []
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        []
+      ]
+    },
+    "Trigger - New Sales": {
+      "main": [
+        [
+          {
+            "node": "Validate - Completed sales only",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate - Completed sales only": {
+      "main": [
+        [
+          {
+            "node": "Process - Classify client and prepare data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Process - Classify client and prepare data": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "2c456eb4-095e-4eac-a700-71ff48c2b6ca",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "5bb2c1e0555dd46102830fd74668ffc0778de06dc5a91a0164c362ab8dfdb83e"
+  },
+  "id": "fnaHgK1WMZAWoxm1MRf61",
+  "tags": []
+}
