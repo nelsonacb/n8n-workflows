@@ -1,0 +1,1082 @@
+{
+  "name": "Invoices",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -336,
+        224
+      ],
+      "id": "5f96ac87-d071-4b07-ad7c-c4c7686366cd",
+      "name": "Telegram Trigger",
+      "webhookId": "c8630da9-5e7e-4032-8bc4-e53798a8c968",
+      "credentials": {
+        "telegramApi": {
+          "id": "4AafdTkI30vX3pZ6",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.message.text }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "exists",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "text"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "f48708b6-abc4-436a-805e-80e53a09918a",
+                    "leftValue": "={{ $json.message.voice.file_id }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "exists",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "voice"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "1d6b05eb-191a-4085-813a-c405322b5dd9",
+                    "leftValue": "={{ $json.message.document.file_id }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "exists",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "pdf"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "10b62b3a-c3f0-49c7-a437-b8ed6becde09",
+                    "leftValue": "={{ $json.message.photo[3].file_id }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "exists",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "jpg"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        0,
+        208
+      ],
+      "id": "68c77a1e-f1ed-4256-a611-6b1ad471b860",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.text }} or {{ $json.message.text }} or {{ $json.content }} and {{ $json.driveLink }}",
+        "options": {
+          "systemMessage": "=You are my purchase-logging assistant.One document corresponds to the registration of a single row in the Google Sheet.\nIf you receive multiple files or entries in one task, treat each file or entry as a separate document and output each result separately.\nEach result must be written to the next available empty row in the target Google Sheet.\nNever overwrite or replace data in already filled rows.\n\nSTEP 1 — Classify the entry  \n• Scan the input text and decide whether it describes **an invoice** (keywords such as “invoice”, “invoice number”, “inv-no”, etc.) or a **regular purchase**.  \n• Tag the record with one of two sheet names:  \n    • \"Invoices\"   – for invoices only, skip Shopping file registration\n    • \"Shopping\"   – for ordinary purchases\n\nSTEP 2 — Extract the required fields  \n\nA. If the entry is an **invoice**, return exactly the following 5 fields:  \n    • Invoice Date       → ISO format YYYY-MM-DD  \n    • Invoice Number  \n    • Supplier           → company or person issuing the invoice  \n    • Invoice Amount     → numeric Gross Amount value followed by currency symbol (e.g. `1234.56 €`, `850 PLN`, `199.99 $`)  \n    • Doc Link           → copy the field called `driveLink` from the current JSON input\n\nB. If the entry is a **regular purchase**, return exactly the following 4 fields:  \n    • Date               → ISO format YYYY-MM-DD (use {{$today}} if no date is found)  \n    • Shop               → place or merchant name  \n    • Items              → comma-separated list of what was bought  \n    • Cost               → numeric value followed by currency symbol (e.g. `199.99 $`)\n\nFormatting rules for all monetary fields:  \n• Use no thousand separators.  \n• Use a dot `.` as the decimal separator.  \n• Use a single space between the amount and the currency symbol.  \n• Do **not** include currency codes like EUR, USD, etc. — only the symbol.\n\nThe current date is {{$today}}.\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        1392,
+        160
+      ],
+      "id": "9adb80fd-21ae-444b-8af9-e43f7d530a8a",
+      "name": "AI Agent",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        1360,
+        368
+      ],
+      "id": "0b7cbce5-a9b3-4be4-a049-ac591fa6fcde",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "MFWv4sw3P5DDiDvq",
+          "name": "OpenAi account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Edit Fields1').item.json.chatID }}",
+        "text": "={{ $('AI Agent').item.json.output }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1936,
+        0
+      ],
+      "id": "7dfa81ba-fdfe-42b3-b019-b0cb8943fba6",
+      "name": "Telegram",
+      "webhookId": "69336d3a-1814-43e9-a5f4-4b46982989e7",
+      "credentials": {
+        "telegramApi": {
+          "id": "mMJFhVqDH4xDAnwZ",
+          "name": "Telegram account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "operation": "transcribe",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        400,
+        336
+      ],
+      "id": "0b9c87cb-0fb3-4ea8-bd49-d17a341c37e7",
+      "name": "OpenAI",
+      "credentials": {
+        "openAiApi": {
+          "id": "MFWv4sw3P5DDiDvq",
+          "name": "OpenAi account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        432,
+        544
+      ],
+      "id": "231899c7-e895-4ff2-bd0d-2cae10ce906b",
+      "name": "Extract from File"
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "fileId": "={{ $json.message.document.file_id }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        192,
+        544
+      ],
+      "id": "56a5154b-9c67-453d-921e-c4bf12114281",
+      "name": "PDF",
+      "webhookId": "3770fe9e-161c-4f52-9726-6584468ea5b1",
+      "credentials": {
+        "telegramApi": {
+          "id": "mMJFhVqDH4xDAnwZ",
+          "name": "Telegram account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "fileId": "={{ $('Telegram Trigger').item.json.message.voice.file_id }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        192,
+        336
+      ],
+      "id": "01f148a0-cdd6-4ef9-a3a4-1ce39dea05f5",
+      "name": "VOICE",
+      "webhookId": "c3337d85-2e56-4b97-a8c7-f152e71ae6fb",
+      "credentials": {
+        "telegramApi": {
+          "id": "mMJFhVqDH4xDAnwZ",
+          "name": "Telegram account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "fileId": "={{ $json.message.photo[3].file_id }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        192,
+        976
+      ],
+      "id": "f21dfcb4-e16b-4dd3-866d-a58f4a02bf32",
+      "name": "JPG",
+      "webhookId": "2bc87e66-7c63-4787-87b5-1a6ef59d54ea",
+      "credentials": {
+        "telegramApi": {
+          "id": "mMJFhVqDH4xDAnwZ",
+          "name": "Telegram account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "binaryToPropery",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        432,
+        976
+      ],
+      "id": "28923a0f-efa1-4e44-9676-912fcb3f5c6d",
+      "name": "Extract from File1"
+    },
+    {
+      "parameters": {
+        "operation": "toBinary",
+        "sourceProperty": "data",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        592,
+        976
+      ],
+      "id": "23011be1-9f24-442c-8a28-ae912f5f2497",
+      "name": "Convert to File"
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4O-MINI"
+        },
+        "text": "You are processing a photograph (JPG or PNG) of a paper invoice.  \n\n1. Carefully read any printed or handwritten text on the image.  \n2. Extract these four fields:  \n   • Invoice Date (ISO 8601 format YYYY-MM-DD)  \n   • Invoice Number  \n   • Supplier Name (the company or person issuing the invoice)  \n   • Gross Amount (numeric value with a dot as the decimal separator, no currency symbol)  \n\nReturn your output **as a single-row JSON object** with exactly these keys, in this order:\n\n{\n  \"Inovoice date\": \"...\",\n  \"Invoice number\": \"...\",\n  \"supplier\": \"...\",\n  \"gross Amoung with currency\": \"...\"\n}\n\nDo not include any additional keys, commentary, or formatting. If a field is missing or unreadable, return an empty string for that key.\n",
+        "inputType": "base64",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        800,
+        976
+      ],
+      "id": "66d09230-51e0-47cf-945a-8f2ad26d3b0e",
+      "name": "OpenAI1",
+      "credentials": {
+        "openAiApi": {
+          "id": "MFWv4sw3P5DDiDvq",
+          "name": "OpenAi account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "16CzjPlON2rATJ7R966xcHI5g5s73O6YTje03-ehbNus",
+          "mode": "list",
+          "cachedResultName": "Invoices",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/16CzjPlON2rATJ7R966xcHI5g5s73O6YTje03-ehbNus/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Hoja 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/16CzjPlON2rATJ7R966xcHI5g5s73O6YTje03-ehbNus/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Invoice Date": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Invoice_Date', ``, 'string') }}",
+            "Invoice Number": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Invoice_Number', ``, 'string') }}",
+            "Supplier": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Supplier', ``, 'string') }}",
+            "Invoice Amount": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Invoice_Amount', ``, 'string') }}",
+            "Doc Link": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Doc_Link', ``, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Invoice Date",
+              "displayName": "Invoice Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Invoice Number",
+              "displayName": "Invoice Number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Supplier",
+              "displayName": "Supplier",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Invoice Amount",
+              "displayName": "Invoice Amount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Doc Link",
+              "displayName": "Doc Link",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.5,
+      "position": [
+        1664,
+        384
+      ],
+      "id": "05360ed2-3b9f-45d0-8109-8907b5d6a0f6",
+      "name": "Inovices",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "HfvP6sZR0mWaGbAm",
+          "name": "Google Sheets account 4"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1557XxREUrHC3gW8xmJKZG4Nb70LcCJ8sAXqQxZSwTRc",
+          "mode": "list",
+          "cachedResultName": "Shopping",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1557XxREUrHC3gW8xmJKZG4Nb70LcCJ8sAXqQxZSwTRc/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Hoja 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1557XxREUrHC3gW8xmJKZG4Nb70LcCJ8sAXqQxZSwTRc/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Date": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Date', ``, 'string') }}",
+            "Shop": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Shop', ``, 'string') }}",
+            "Items": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Items', ``, 'string') }}",
+            "Cost": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Cost', ``, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Shop",
+              "displayName": "Shop",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Items",
+              "displayName": "Items",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Cost",
+              "displayName": "Cost",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.5,
+      "position": [
+        1504,
+        384
+      ],
+      "id": "cdde9e7f-7c45-4a51-a579-fe17f855d1b2",
+      "name": "Shooping",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "HfvP6sZR0mWaGbAm",
+          "name": "Google Sheets account 4"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "1r2n8xw22ivy93xiSPgcS6U9b1H8GuLeP",
+          "mode": "list",
+          "cachedResultName": "Invoices",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1r2n8xw22ivy93xiSPgcS6U9b1H8GuLeP"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        432,
+        736
+      ],
+      "id": "d5222e6f-0170-460a-a2ad-b1e11d6de7aa",
+      "name": "Google Drive",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "liQDE3xbPdZoUdUa",
+          "name": "Google Drive account 2"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        800,
+        560
+      ],
+      "id": "e117edde-578c-4099-8fac-8526b4827ec1",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "jsCode": "const merged = {};\nfor (const item of items) {\n  if (item.json.text) merged.text = item.json.text;\n  if (item.json.driveLink) merged.driveLink = item.json.driveLink;\n  if (item.json.chatID) merged.chatID = item.json.chatID;\n}\nreturn [{ json: merged }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        992,
+        560
+      ],
+      "id": "8fc1ded2-9401-4a4f-91b3-a30562287fe2",
+      "name": "Code"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "00f1d8c1-96c1-46f7-a770-6010179b126f",
+              "name": "chatID",
+              "value": "={{ $json.message.chat.id }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "5cf8393e-6629-4a8e-82bc-ebe36e4fbd0f",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "advanced": true,
+        "mergeByFields": {
+          "values": [
+            {
+              "field1": "chatID",
+              "field2": "output"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        1712,
+        0
+      ],
+      "id": "d90a3890-0341-4c47-821f-172bd366baa4",
+      "name": "Merge1",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "1r2n8xw22ivy93xiSPgcS6U9b1H8GuLeP",
+          "mode": "list",
+          "cachedResultName": "Invoices",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1r2n8xw22ivy93xiSPgcS6U9b1H8GuLeP"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        432,
+        1168
+      ],
+      "id": "fd3634fc-f4e6-4dd7-8e44-93a54a057943",
+      "name": "Google Drive1",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "liQDE3xbPdZoUdUa",
+          "name": "Google Drive account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "81955ebd-ffdd-46a6-aa29-8fe2f7766d09",
+              "name": "driveLink",
+              "value": "={{ $json.webContentLink }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        592,
+        736
+      ],
+      "id": "1c90c30e-901b-4933-8266-4bc0374ce8da",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "81955ebd-ffdd-46a6-aa29-8fe2f7766d09",
+              "name": "driveLink",
+              "value": "={{ $json.webContentLink }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        592,
+        1168
+      ],
+      "id": "d6dec515-cd95-4212-a54f-8a84b2efbde3",
+      "name": "Edit Fields2"
+    },
+    {
+      "parameters": {
+        "jsCode": "const merged = {};\nfor (const item of items) {\n  if (item.json.content) merged.content = item.json.content;\n  if (item.json.driveLink) merged.driveLink = item.json.driveLink;\n  \n}\nreturn [{ json: merged }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1184,
+        992
+      ],
+      "id": "3cd7f977-9f7d-4b73-9f8f-5c8bf614e554",
+      "name": "Code1"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        1024,
+        992
+      ],
+      "id": "c4082038-a822-47a0-a8ed-5367ee2203bc",
+      "name": "Merge2"
+    },
+    {
+      "parameters": {
+        "content": "## Asistente de Registro de Compras (Invoices)\nPropósito\nProcesa compras/facturas enviadas por Telegram (texto, audio, PDF, imagen) y las registra automáticamente en Google Sheets.\nNodos Principales:\nTelegram Trigger → Recibe mensajes del usuario\n\nMedia Router → Detecta tipo de contenido (texto/audio/documento/imagen)\n\nProcessors → Convierte según tipo:\n\nAudio → Whisper (speech-to-text)\n\nPDF/Image → OCR/Texto extraído\n\nTexto → Pasa directo\n\nAI Purchase Parser → LLM que extrae datos estructurados\n\nGoogle Sheets Writer → Escribe en hoja correspondiente\n\nTelegram Response → Confirma al usuario",
+        "height": 480,
+        "width": 912,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1600,
+        768
+      ],
+      "typeVersion": 1,
+      "id": "1c055e20-1b86-4d1e-bc57-8e8bb50ca0dd",
+      "name": "Sticky Note"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "VOICE",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "PDF",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "JPG",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "OpenAI": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "PDF": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Google Drive",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "VOICE": {
+      "main": [
+        [
+          {
+            "node": "OpenAI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "JPG": {
+      "main": [
+        [
+          {
+            "node": "Extract from File1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Google Drive1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File1": {
+      "main": [
+        [
+          {
+            "node": "Convert to File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to File": {
+      "main": [
+        [
+          {
+            "node": "OpenAI1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI1": {
+      "main": [
+        [
+          {
+            "node": "Merge2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Inovices": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Shooping": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Drive": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge1": {
+      "main": [
+        [
+          {
+            "node": "Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Google Drive1": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields2": {
+      "main": [
+        [
+          {
+            "node": "Merge2",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge2": {
+      "main": [
+        [
+          {
+            "node": "Code1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code1": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "2bc070bd-398a-4068-b217-6014dcfa15ee",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "5bb2c1e0555dd46102830fd74668ffc0778de06dc5a91a0164c362ab8dfdb83e"
+  },
+  "id": "d6pY81yahI2B6FzewEAW_",
+  "tags": []
+}

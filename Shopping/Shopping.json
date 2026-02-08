@@ -1,0 +1,383 @@
+{
+  "name": "Shopping",
+  "nodes": [
+    {
+      "parameters": {
+        "resource": "file",
+        "fileId": "={{ $json.message.voice.file_id }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -416,
+        192
+      ],
+      "id": "dfb1a229-b603-412a-8882-a5d05a3c6fe8",
+      "name": "Telegram Voice",
+      "webhookId": "ce41f7b9-d977-426e-9c2f-4c88c7812783",
+      "credentials": {
+        "telegramApi": {
+          "id": "4AafdTkI30vX3pZ6",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -816,
+        16
+      ],
+      "id": "6d11733e-d8e5-40cc-b876-81cc158bb8b4",
+      "name": "Telegram Message Receiver",
+      "webhookId": "8f9b99d3-c4df-4dbb-a9b0-37e6a7c38fd7",
+      "credentials": {
+        "telegramApi": {
+          "id": "4AafdTkI30vX3pZ6",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.message.text }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "exists",
+                      "singleValue": true
+                    },
+                    "id": "44ee4148-dd8d-4705-bcc2-0b4fd685c70e"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "4d635792-075f-4cef-baf2-6bab074899f0",
+                    "leftValue": "={{ $json.message.voice.file_id }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "exists",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        -608,
+        16
+      ],
+      "id": "0372512d-62db-48d7-8189-09faacdeb96b",
+      "name": "Content Type Router"
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "operation": "transcribe",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        -256,
+        192
+      ],
+      "id": "f16dff2b-7eca-4ddb-bcec-0349cf46c6dd",
+      "name": "Speech-to-Text Converter",
+      "credentials": {
+        "openAiApi": {
+          "id": "MFWv4sw3P5DDiDvq",
+          "name": "OpenAi account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.text }} or {{ $json.message.text }}",
+        "options": {
+          "systemMessage": "=Tu tarea es registrar mis compras. Debes extraer de mi mensaje la siguiente información:\n\nFecha de la compra; si no hay fecha, será la fecha actual\n\nLugar o tienda\n\nArtículo comprado\n\nCosto; si no especifico la moneda, será PLN\n\nUsa Google Sheets para guardar esta información en las columnas correspondientes a los datos anteriores.\nLa fecha actual es {{ $today }}"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        0,
+        0
+      ],
+      "id": "d2e6bdd7-3a8b-439a-9e0a-3e820f10dd47",
+      "name": "Ai Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        -16,
+        240
+      ],
+      "id": "bd6a2b52-c937-4b74-9c25-88d861de885f",
+      "name": "Purchase Data Processor",
+      "credentials": {
+        "openAiApi": {
+          "id": "MFWv4sw3P5DDiDvq",
+          "name": "OpenAi account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1557XxREUrHC3gW8xmJKZG4Nb70LcCJ8sAXqQxZSwTRc",
+          "mode": "list",
+          "cachedResultName": "Shopping",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1557XxREUrHC3gW8xmJKZG4Nb70LcCJ8sAXqQxZSwTRc/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Hoja 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1557XxREUrHC3gW8xmJKZG4Nb70LcCJ8sAXqQxZSwTRc/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Date": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Date', ``, 'string') }}",
+            "Shop": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Shop', ``, 'string') }}",
+            "Items": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Items', ``, 'string') }}",
+            "Cost": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Cost', ``, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Shop",
+              "displayName": "Shop",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Items",
+              "displayName": "Items",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Cost",
+              "displayName": "Cost",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        144,
+        224
+      ],
+      "id": "de4e14f8-a37a-4be8-a438-3c6b81a525e7",
+      "name": "Google Sheets Writer",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "HfvP6sZR0mWaGbAm",
+          "name": "Google Sheets account 4"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Message Receiver').item.json.message.chat.id }}",
+        "text": "={{ $json.output }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        400,
+        0
+      ],
+      "id": "f7cfea18-e7f5-4d8c-987a-48cf29e8b86a",
+      "name": "Telegram Response Sender",
+      "webhookId": "d9aafcee-d7d6-4319-8a92-4ea0ae347e09",
+      "credentials": {
+        "telegramApi": {
+          "id": "mMJFhVqDH4xDAnwZ",
+          "name": "Telegram account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Voice": {
+      "main": [
+        [
+          {
+            "node": "Speech-to-Text Converter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram Message Receiver": {
+      "main": [
+        [
+          {
+            "node": "Content Type Router",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Content Type Router": {
+      "main": [
+        [
+          {
+            "node": "Ai Agent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Telegram Voice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Speech-to-Text Converter": {
+      "main": [
+        [
+          {
+            "node": "Ai Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ai Agent": {
+      "main": [
+        [
+          {
+            "node": "Telegram Response Sender",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Purchase Data Processor": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Ai Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets Writer": {
+      "ai_tool": [
+        [
+          {
+            "node": "Ai Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "78d56bc8-33af-4bdc-80cf-29013588464a",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "5bb2c1e0555dd46102830fd74668ffc0778de06dc5a91a0164c362ab8dfdb83e"
+  },
+  "id": "VMqKo847O23hWXTVMsgmo",
+  "tags": []
+}
