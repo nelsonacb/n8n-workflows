@@ -1,0 +1,488 @@
+{
+  "name": "Reservas y Agenda Inteligente",
+  "nodes": [
+    {
+      "parameters": {
+        "model": "deepseek/deepseek-r1-0528:free",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        -896,
+        352
+      ],
+      "id": "4abf490e-e9a1-4646-b7d4-05ff9920d460",
+      "name": "OpenRouter Chat Model",
+      "credentials": {
+        "openRouterApi": {
+          "id": "sC3fptbWEFEhImP4",
+          "name": "OpenRouter account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        -496,
+        448
+      ],
+      "id": "8695cb14-b713-454a-a05f-af01897b3c30",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "O3v97imSPqvvf8h5",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -1392,
+        144
+      ],
+      "id": "395f98f6-437e-4a81-a1dd-d0adc698f464",
+      "name": "📲 Trigger: Comando /reservar en Telegram",
+      "webhookId": "cd5567c5-07fe-498a-b755-b6697f840924",
+      "credentials": {
+        "telegramApi": {
+          "id": "RZ5AfgGaDkBri7AL",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const messageText = $input.first().json.message.text;\nconst userId = $input.first().json.message.from.id;\n// Ej: \"/reservar Reunión proyecto el 25/04 a las 15:00\"\nconst userRequest = messageText.replace('/reservar', '').trim();\nreturn { userId, userRequest };"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1168,
+        144
+      ],
+      "id": "df2c0d34-064f-4a92-a04a-9837101183e9",
+      "name": "⚙️ Extraer: userId y texto del mensaje"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.userRequest }}",
+        "options": {
+          "systemMessage": "Eres un asistente que extrae datos de citas. Devuelve un JSON válido con: summary (título), dateTime (en formato ISO 8601, ej: 2024-04-25T15:00:00), duration (en minutos), attendeeEmail."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -880,
+        144
+      ],
+      "id": "d5940a0c-9ea0-4f11-87ef-54af3460cde2",
+      "name": "🤖 IA Agent: Analizar y Estructurar",
+      "retryOnFail": true,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.userRequest }}",
+        "options": {
+          "systemMessage": "Eres un asistente que extrae datos de citas. Devuelve un JSON válido con: summary (título), dateTime (en formato ISO 8601, ej: 2024-04-25T15:00:00), duration (en minutos), attendeeEmail."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -480,
+        256
+      ],
+      "id": "eceebe0b-f325-4334-82a9-253e82575bf4",
+      "name": "🔄 IA Fallback: Analizar y Estructurar"
+    },
+    {
+      "parameters": {
+        "jsCode": "// const iaResponse = $input.first().json.response;\n// try {\n//     return JSON.parse(iaResponse);\n// } catch (error) {\n//     throw new Error('La IA no devolvió un JSON válido');\n// }\n\n// Simulación de respuesta de IA para pruebas sin tokens\nconst mockResponse = {\n  summary: \"Revisión de proyecto\",\n  dateTime: \"2025-05-15T10:30:00\",\n  duration: 30,\n  attendeeEmail: \"cruznelsonalejandro@gmail.com\",\n  attendeeName: \"Cliente Ejemplo\",\n  timeZone: \"America/Bogota\"\n};\n\n// IMPORTANTE: Mantén el userId original del mensaje de Telegram\n// para que la confirmación llegue al chat correcto\nconst originalData = $input.first().json;\nmockResponse.userId = originalData.message?.from?.id || 123456789;\n\nreturn mockResponse;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -16,
+        112
+      ],
+      "id": "c0161869-5571-4774-a61a-90803aa469c1",
+      "name": "🔎 Parsear: JSON de Respuesta de IA"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.cal.com/v2/bookings",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "cal-api-version",
+              "value": "2024-08-13"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"eventTypeId\": 4714433,\n  \"start\": \"2024-08-13T09:00:00Z\",\n  \"attendee\": {\n    \"name\": \"John Doe\",\n    \"email\": \"cruznelsonalejandro@gmail.com\",\n    \"timeZone\": \"America/New_York\",\n    \"language\": \"en\"\n  },\n  \"metadata\": {}\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        224,
+        128
+      ],
+      "id": "8e89ea7e-26c2-4a96-83c3-a32139430cd8",
+      "name": "📅 Cal.com: Crear Evento de Agenda",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "2FxMx3skZ2fxZxPP",
+          "name": "calc"
+        },
+        "httpBearerAuth": {
+          "id": "1nU9CTLsSmAIpONf",
+          "name": "Bearer Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1-MVbiIyHRWGqEh1P4FMFNeLQub9tX9lrsUR2Lyg9TMo",
+          "mode": "list",
+          "cachedResultName": "calendario",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1-MVbiIyHRWGqEh1P4FMFNeLQub9tX9lrsUR2Lyg9TMo/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Hoja 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1-MVbiIyHRWGqEh1P4FMFNeLQub9tX9lrsUR2Lyg9TMo/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Email": "={{ $json.attendeeEmail }}",
+            "Título": "={{ $json.title }}",
+            "Notas": "={{ $json.notes }}",
+            "Canal_Origen": "={{ $json.source }}",
+            "Enlace": "={{ $json.joinMeetingUrl }}",
+            "ID_Booking": "={{ $json.bookingId }}",
+            "Estado": "={{ $json.status }}",
+            "Fecha_y_Hora": "={{ $json.startTime }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Título",
+              "displayName": "Título",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Fecha_y_Hora",
+              "displayName": "Fecha_y_Hora",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Estado",
+              "displayName": "Estado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ID_Booking",
+              "displayName": "ID_Booking",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Enlace",
+              "displayName": "Enlace",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Canal_Origen",
+              "displayName": "Canal_Origen",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Notas",
+              "displayName": "Notas",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        448,
+        112
+      ],
+      "id": "7d787521-599b-4c06-937b-1bd956df40cc",
+      "name": "💾 Google Sheets: Append - Registrar Cita",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "CDPcLV4QJTc8uNCh",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.attendeeEmail }}",
+        "subject": "={{ $json.summary }}",
+        "message": "=<!DOCTYPE html> <html> <head>   <meta charset=\"UTF-8\">   <style>     body { font-family: Arial, sans-serif; line-height: 1.6; }     .container { max-width: 600px; margin: 0 auto; padding: 20px; }     .header { color: #4CAF50; }     .details { background: #f5f5f5; padding: 15px; border-radius: 5px; }     .button {        background: #4CAF50;        color: white;        padding: 10px 20px;        text-decoration: none;        border-radius: 3px;       display: inline-block;       margin-top: 10px;     }   </style> </head> <body>   <div class=\"container\">     <h2 class=\"header\">✅ Tu cita ha sido confirmada</h2>          <div class=\"details\">       <p><strong>Título:</strong> {{ $json.summary }}</p>       <p><strong>Fecha y hora:</strong> {{ $json.startTime }}</p>       <p><strong>Duración:</strong> {{ $json.duration }} minutos</p>       <p><strong>ID de reserva:</strong> {{ $json.bookingId }}</p>       <p><strong>Enlace de videollamada:</strong> <a href=\"{{ $json.joinMeetingUrl }}\">{{ $json.joinMeetingUrl }}</a></p>     </div>          <a href=\"{{ $json.joinMeetingUrl }}\" class=\"button\">Unirse a la reunión</a>          <p style=\"margin-top: 30px;\">Gracias por utilizar nuestro sistema de agenda automática.</p>     <p>Saludos,<br>Equipo de Reservas</p>   </div> </body> </html>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        720,
+        272
+      ],
+      "id": "aefc20eb-8bf2-4b3d-b1aa-74bcc7f6751a",
+      "name": "✏️ Gmail: Enviar Email de Confirmación",
+      "webhookId": "77478fc8-6853-40d0-a9cf-aad9b8415fb9",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "eDvKJUk8hh7taFgt",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "982841158",
+        "text": "=✅ *Cita confirmada exitosamente*  *Título:* {{ $json.summary }} *Fecha:* {{ $json.startTime }} *Duración:* {{ $json.duration }} minutos *Enlace de reunión:* [Haz clic aquí]({{ $json.joinMeetingUrl }})  Gracias por usar nuestro servicio. ¡Te esperamos!",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        736,
+        -80
+      ],
+      "id": "66084177-bb48-4415-9433-27960e6db25b",
+      "name": "💬 Telegram: Enviar Msg Confirmación al Usuario",
+      "webhookId": "ae50f2b4-39ab-43cf-ac16-5d33ec048367",
+      "credentials": {
+        "telegramApi": {
+          "id": "RZ5AfgGaDkBri7AL",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "# Workflow: Telegram Booking Bot 🤖📅\n\n**Trigger:** Telegram cmd `/reservar`\n\n**Flujo:**\n1. Extraer `userId`, texto.\n2. IA: OpenRouter (x3 intentos) → fallback OpenAI → parsear JSON.\n3. Mapear duración → eventTypeId (15min=4714433, 30min=4714435).\n4. POST a Cal.com `/v1/bookings` (crear reserva).\n5. ✅ Éxito: \n   - Guardar en Google Sheets (Email, Título, Fecha, Estado, ID, Enlace, Canal, Notas).\n   - Enviar confirmación Telegram al usuario.\n   - Enviar confirmación Gmail con enlace meet.\n6. ❌ Error: Notificar a admin por Telegram y registrar en Sheets.\n\n**Credenciales:** Telegram, OpenRouter, OpenAI, Cal.com API, Google Sheets, Gmail.\n",
+        "height": 448,
+        "width": 704,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1392,
+        -336
+      ],
+      "typeVersion": 1,
+      "id": "baa51053-e8f8-40b4-a8be-5e005b7e4b4e",
+      "name": "Sticky Note"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "🤖 IA Agent: Analizar y Estructurar",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "🔄 IA Fallback: Analizar y Estructurar",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📲 Trigger: Comando /reservar en Telegram": {
+      "main": [
+        [
+          {
+            "node": "⚙️ Extraer: userId y texto del mensaje",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "⚙️ Extraer: userId y texto del mensaje": {
+      "main": [
+        [
+          {
+            "node": "🤖 IA Agent: Analizar y Estructurar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🤖 IA Agent: Analizar y Estructurar": {
+      "main": [
+        [
+          {
+            "node": "🔎 Parsear: JSON de Respuesta de IA",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "🔄 IA Fallback: Analizar y Estructurar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🔄 IA Fallback: Analizar y Estructurar": {
+      "main": [
+        [
+          {
+            "node": "🔎 Parsear: JSON de Respuesta de IA",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🔎 Parsear: JSON de Respuesta de IA": {
+      "main": [
+        [
+          {
+            "node": "📅 Cal.com: Crear Evento de Agenda",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📅 Cal.com: Crear Evento de Agenda": {
+      "main": [
+        [
+          {
+            "node": "💾 Google Sheets: Append - Registrar Cita",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "💾 Google Sheets: Append - Registrar Cita": {
+      "main": [
+        [
+          {
+            "node": "💬 Telegram: Enviar Msg Confirmación al Usuario",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "✏️ Gmail: Enviar Email de Confirmación",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "b793767c-bd1c-4683-8e5a-5d0c0643612e",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "f01b55820ed048ac623596db47ed21d82984c086c4e6b587a267d6994477209f"
+  },
+  "id": "nFMrorUNmdjRiQ0x",
+  "tags": []
+}

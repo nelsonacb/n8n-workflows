@@ -47,3 +47,11 @@ Workflow de n8n que automatiza la creación completa de guiones y descripciones 
 ### 📌 Descripción
 
 Un flujo simple de n8n que registra compras diarias enviadas por Telegram en una hoja de Google Sheets.
+
+## 🤖 Telegram Booking Bot con IA, Cal.com y n8n
+
+![Captura del Telegram Booking Bot con IA, Cal.com y n8n](./Reservas%20y%20Agenda%20Inteligente/Reservas%20y%20Agenda%20Inteligente%20Photo.png)
+
+### 📌 Descripción
+
+Workflow automatizado en n8n que permite a clientes reservar reuniones directamente desde Telegram usando lenguaje natural, con procesamiento de IA, creación de eventos en Cal.com, registro en Google Sheets y confirmaciones multicanal.
